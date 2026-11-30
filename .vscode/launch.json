@@ -2,31 +2,44 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "lldb",
+      "name": "link_telemetry: random (test bucket)",
+      "type": "debugpy",
       "request": "launch",
-      "name": "Debug",
-      "program": "${workspaceFolder}/<executable file>",
-      "args": [],
-      "cwd": "${workspaceFolder}"
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-r", "can", "--debug", "-f", "200", "--batch-size", "400", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
     },
     {
-      "name": "C/C++ Runner: Debug Session",
-      "type": "cppdbg",
+      "name": "link_telemetry: radio /dev/ttyUSB0 (prod)",
+      "type": "debugpy",
       "request": "launch",
-      "args": [],
-      "stopAtEntry": false,
-      "externalConsole": true,
-      "cwd": "c:/Users/hakob/OneDrive/Desktop",
-      "program": "c:/Users/hakob/OneDrive/Desktop/build/Debug/outDebug",
-      "MIMode": "gdb",
-      "miDebuggerPath": "gdb",
-      "setupCommands": [
-        {
-          "description": "Enable pretty-printing for gdb",
-          "text": "-enable-pretty-printing",
-          "ignoreFailures": true
-        }
-      ]
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-p", "/dev/ttyUSB0", "-b", "921600", "--prod", "--batch-size", "2000", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "link_telemetry: PCAN offline (prod)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-o", "--prod", "--batch-size", "4000", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "link_telemetry: custom args",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": "${command:pickArgs}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
     }
   ]
 }
