@@ -2,31 +2,72 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "lldb",
+      "name": "link_telemetry: random",
+      "type": "debugpy",
       "request": "launch",
-      "name": "Debug",
-      "program": "${workspaceFolder}/<executable file>",
-      "args": [],
-      "cwd": "${workspaceFolder}"
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-r", "can", "--force-random", "${input:bucketTest}", "-f", "200", "--batch-size", "${input:batchRandom}", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
     },
     {
-      "name": "C/C++ Runner: Debug Session",
-      "type": "cppdbg",
+      "name": "link_telemetry: radio /dev/ttyUSB0",
+      "type": "debugpy",
       "request": "launch",
-      "args": [],
-      "stopAtEntry": false,
-      "externalConsole": true,
-      "cwd": "c:/Users/hakob/OneDrive/Desktop",
-      "program": "c:/Users/hakob/OneDrive/Desktop/build/Debug/outDebug",
-      "MIMode": "gdb",
-      "miDebuggerPath": "gdb",
-      "setupCommands": [
-        {
-          "description": "Enable pretty-printing for gdb",
-          "text": "-enable-pretty-printing",
-          "ignoreFailures": true
-        }
-      ]
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-p", "/dev/ttyUSB0", "-b", "921600", "${input:bucketProd}", "--batch-size", "${input:batchRadio}", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "link_telemetry: PCAN offline",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/link_telemetry.py",
+      "args": ["-o", "${input:bucketProd}", "--batch-size", "${input:batchCan}", "--local"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "bucketTest",
+      "type": "pickString",
+      "description": "InfluxDB bucket (--debug = CAN_test, --prod = CAN_prod)",
+      "options": [
+        "--debug",
+        { "label": "--prod  ⚠ WARNING: writes RANDOM data to the production bucket. Only use with a local InfluxDB.", "value": "--prod" },
+        "--no-write"
+      ],
+      "default": "--debug"
+    },
+    {
+      "id": "bucketProd",
+      "type": "pickString",
+      "description": "InfluxDB bucket (--debug = CAN_test, --prod = CAN_prod)",
+      "options": ["--prod", "--debug", "--no-write"],
+      "default": "--prod"
+    },
+    {
+      "id": "batchRandom",
+      "type": "promptString",
+      "description": "Batch size (~2x messages/sec)",
+      "default": "400"
+    },
+    {
+      "id": "batchRadio",
+      "type": "promptString",
+      "description": "Batch size (~2x messages/sec)",
+      "default": "2000"
+    },
+    {
+      "id": "batchCan",
+      "type": "promptString",
+      "description": "Batch size (~2x messages/sec)",
+      "default": "4000"
     }
   ]
 }
