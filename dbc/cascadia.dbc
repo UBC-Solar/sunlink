@@ -542,6 +542,9 @@ BO_ 1281 MDIDiagnostics: 3 MDI
    SG_ MDIMotorOverTemp : 2|1@1+ (1,0) [0|1] "" Vector__XXX
    SG_ MDIRTDFault : 3|1@1+ (1,0) [0|1] "" Vector__XXX
    SG_ MDIRTDCommError : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+   SG_ MDIMCUUnderVoltage : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+   SG_ MDIMCUOverTemp : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+   SG_ MDIMCUADCReadFail : 7|1@1+ (1,0) [0|1] "" Vector__XXX
    SG_ MDITEC : 8|8@1+ (1,0) [0|255] "" Vector__XXX
    SG_ MDIREC : 16|8@1+ (1,0) [0|255] "" Vector__XXX
 
@@ -549,6 +552,10 @@ BO_ 1282 MDIMotorTemperature: 6 MDI
    SG_ RTDReadSuccess : 0|1@1+ (1,0) [0|1] "" Vector__XXX
    SG_ MotorTemperature : 8|32@1- (1,0) [-100|300] "degC" Vector__XXX
    SG_ RTDFaultFlags : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 1283 MDIMCUHealth: 4 MDI
+   SG_ MDIMCUVoltage : 0|16@1+ (1,0) [0|65535] "mV" Vector__XXX
+   SG_ MDIMCUTemperature : 16|16@1- (1,0) [-40|125] "degC" Vector__XXX
 
 BO_ 1284 MDICommitHash: 5 MDI
    SG_ MDICommitHash : 7|32@0+ (1,0) [0|4.29497e+09] "" Vector__XXX
@@ -1009,10 +1016,15 @@ CM_ SG_ 1281 MDIMotorOverTemp "Set at 100 degC, cleared at 95 degC";
 CM_ SG_ 1281 MDIVoltageOverThreshold "Not set by current MDI firmware (always 0)";
 CM_ SG_ 1281 MDIRTDFault "1 = RTD fault latched: +1 per faulted read, -1 per clean read, sets at 5, clears at 0";
 CM_ SG_ 1281 MDIRTDCommError "1 = SPI error, or MAX31865 missing/reset";
+CM_ SG_ 1281 MDIMCUUnderVoltage "1 = MCU supply (VDD) below 3000 mV. Holds its last value while MDIMCUADCReadFail is set";
+CM_ SG_ 1281 MDIMCUOverTemp "Set at 85 degC, cleared at 80 degC. Advisory only: die temp is uncalibrated and can be off by ~30 degC. Holds its last value while MDIMCUADCReadFail is set";
+CM_ SG_ 1281 MDIMCUADCReadFail "1 = MCU VDD/temp read failed (0x503 sent as 0)";
 CM_ SG_ 1281 MDITEC "CAN transmit error counter (TEC) read from the CAN peripheral. +8 per failed transmit, -1 per successful one. 0 = healthy, >127 = error passive, >255 = bus-off. A lone node with no ACK sits at 128.";
 CM_ SG_ 1281 MDIREC "CAN receive error counter (REC) read from the CAN peripheral. +1 per receive error, -1 per good frame. 0 = healthy, >127 = error passive.";
 CM_ SG_ 1282 RTDReadSuccess "1 = valid read, 0 = fault/HAL error";
 CM_ SG_ 1282 RTDFaultFlags "MAX31865 fault register: 0x80 = RTD high, 0x40 = RTD low, 0x04 = OV/UV, 0 = none";
+CM_ SG_ 1283 MDIMCUVoltage "0 = read failed";
+CM_ SG_ 1283 MDIMCUTemperature "MCU die temp from the internal sensor, uncalibrated (can be off by ~30 degC). 0 = read failed";
 CM_ SG_ 1026 DRDMCUSupplyVoltage "0 = read failed";
 CM_ SG_ 1026 DRDTEC "CAN transmit error counter (TEC) read from the CAN peripheral. +8 per failed transmit, -1 per successful one. 0 = healthy, >127 = error passive, >255 = bus-off. A lone node with no ACK sits at 128.";
 CM_ SG_ 1026 DRDREC "CAN receive error counter (REC) read from the CAN peripheral. +1 per receive error, -1 per good frame. 0 = healthy, >127 = error passive.";
@@ -1109,6 +1121,7 @@ BA_ "GenMsgCycleTime" BO_ 1028 1000;
 BA_ "GenMsgCycleTime" BO_ 1280 1000;
 BA_ "GenMsgCycleTime" BO_ 1281 1000;
 BA_ "GenMsgCycleTime" BO_ 1282 1000;
+BA_ "GenMsgCycleTime" BO_ 1283 1000;
 BA_ "GenMsgCycleTime" BO_ 1408 100;
 BA_ "GenMsgCycleTime" BO_ 1409 1000;
 BA_ "GenMsgCycleTime" BO_ 1425 100;
