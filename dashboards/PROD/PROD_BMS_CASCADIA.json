@@ -19,7 +19,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": null,
+  "id": 3,
   "links": [],
   "liveNow": false,
   "panels": [
@@ -120,12 +120,11 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Number colour from the cell limits x cells in series; background graph scale from 'Pack V range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\" and r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nhas = exists rec._value\nx = if has then rec._value else 0.0\ncolor = if x < fLo or x > fHi then \"red\" else if x < wLo or x > wHi then \"yellow\" else \"green\"\nparts = strings.split(v: strings.replaceAll(v: \"${pack_v_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{color: color, min: if fixed then float(v: parts[0]) else fLo - 5.0,\n                    max: if fixed then float(v: parts[1]) else fHi + 5.0, has: has}])\n  |> filter(fn: (r) => r.has)\n  |> keep(columns: [\"color\", \"min\", \"max\"])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Number colour from the cell limits x cells in series; background graph scale from 'Pack V range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\" and r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nhas = exists rec._value\nx = if has then rec._value else 0.0\ncolor = if x < fLo or x > fHi then \"red\" else if x < wLo or x > wHi then \"yellow\" else \"green\"\nparts = strings.split(v: strings.replaceAll(v: \"${pack_v_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{color: color, min: if fixed then float(v: parts[0]) else fLo - 5.0,\n                    max: if fixed then float(v: parts[1]) else fHi + 5.0, has: has}])\n  |> filter(fn: (r) => r.has)\n  |> keep(columns: [\"color\", \"min\", \"max\"])",
+          "refId": "CFG"
         }
       ],
       "title": "Pack voltage",
-      "type": "stat",
       "transformations": [
         {
           "id": "configFromData",
@@ -151,7 +150,8 @@
             ]
           }
         }
-      ]
+      ],
+      "type": "stat"
     },
     {
       "datasource": {
@@ -222,12 +222,11 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale from 'Pack I range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nparts = strings.split(v: strings.replaceAll(v: \"${pack_i_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{min: if fixed then float(v: parts[0]) else iLo - 10.0,\n                    max: if fixed then float(v: parts[1]) else iHi + 10.0}])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale from 'Pack I range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nparts = strings.split(v: strings.replaceAll(v: \"${pack_i_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{min: if fixed then float(v: parts[0]) else iLo - 10.0,\n                    max: if fixed then float(v: parts[1]) else iHi + 10.0}])",
+          "refId": "CFG"
         }
       ],
       "title": "Pack current",
-      "type": "stat",
       "transformations": [
         {
           "id": "configFromData",
@@ -249,7 +248,8 @@
             ]
           }
         }
-      ]
+      ],
+      "type": "stat"
     },
     {
       "datasource": {
@@ -320,12 +320,11 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale from 'Pack P range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nparts = strings.split(v: strings.replaceAll(v: \"${power_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{min: if fixed then float(v: parts[0]) else iLo * fHi / 1000.0,\n                    max: if fixed then float(v: parts[1]) else iHi * fHi / 1000.0}])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale from 'Pack P range' (Dashboard settings -> Variables)\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\nparts = strings.split(v: strings.replaceAll(v: \"${power_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{min: if fixed then float(v: parts[0]) else iLo * fHi / 1000.0,\n                    max: if fixed then float(v: parts[1]) else iHi * fHi / 1000.0}])",
+          "refId": "CFG"
         }
       ],
       "title": "Pack power",
-      "type": "stat",
       "transformations": [
         {
           "id": "configFromData",
@@ -347,7 +346,8 @@
             ]
           }
         }
-      ]
+      ],
+      "type": "stat"
     },
     {
       "datasource": {
@@ -426,20 +426,19 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "A",
-          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MotorPrechargeVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MotorPrechargeVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])",
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale: 0 V to 1.6 x the max pack voltage (cell fault high x cells in series), so the number stays above the graph\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\narray.from(rows: [{min: 0.0,\n                    max: (fHi + 5.0) * 1.6}])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale: 0 V to 1.6 x the max pack voltage (cell fault high x cells in series), so the number stays above the graph\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\narray.from(rows: [{min: 0.0,\n                    max: (fHi + 5.0) * 1.6}])",
+          "refId": "CFG"
         }
       ],
       "title": "Motor precharge",
-      "type": "stat",
       "transformations": [
         {
           "id": "configFromData",
@@ -461,7 +460,8 @@
             ]
           }
         }
-      ]
+      ],
+      "type": "stat"
     },
     {
       "datasource": {
@@ -540,20 +540,19 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "A",
-          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MpptPrechargeVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MpptPrechargeVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])",
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale: 0 V to 1.6 x the max pack voltage (cell fault high x cells in series), so the number stays above the graph\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\narray.from(rows: [{min: 0.0,\n                    max: (fHi + 5.0) * 1.6}])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Background graph scale: 0 V to 1.6 x the max pack voltage (cell fault high x cells in series), so the number stays above the graph\nn = float(v: \"${cells_in_series}\")\nfLo = float(v: \"${cell_v_min}\") * n\nfHi = float(v: \"${cell_v_max}\") * n\nwLo = float(v: \"${cell_v_warn_low}\") * n\nwHi = float(v: \"${cell_v_warn_high}\") * n\niMax = float(v: \"${i_discharge_max}\") * float(v: \"${i_discharge_sign}\")\niMin = -1.0 * float(v: \"${i_charge_max}\") * float(v: \"${i_discharge_sign}\")\niLo = if iMin < iMax then iMin else iMax\niHi = if iMin < iMax then iMax else iMin\narray.from(rows: [{min: 0.0,\n                    max: (fHi + 5.0) * 1.6}])",
+          "refId": "CFG"
         }
       ],
       "title": "MPPT precharge",
-      "type": "stat",
       "transformations": [
         {
           "id": "configFromData",
@@ -575,7 +574,8 @@
             ]
           }
         }
-      ]
+      ],
+      "type": "stat"
     },
     {
       "datasource": {
@@ -653,8 +653,8 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Number colour from 'supp_v_min' / 'supp_v_max'; background graph scale from 'SUPP range' (Dashboard settings -> Variables)\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nhas = exists rec._value\nx = if has then rec._value else 0.0\nlo = float(v: \"${supp_v_min}\")\nhi = float(v: \"${supp_v_max}\")\nparts = strings.split(v: strings.replaceAll(v: \"${supp_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{color: if x >= lo and x < hi then \"green\" else \"red\",\n                    min: if fixed then float(v: parts[0]) else lo - 1.5,\n                    max: if fixed then float(v: parts[1]) else hi + 1.0, has: has}])\n  |> filter(fn: (r) => r.has)\n  |> keep(columns: [\"color\", \"min\", \"max\"])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Number colour from 'supp_v_min' / 'supp_v_max'; background graph scale from 'SUPP range' (Dashboard settings -> Variables)\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nhas = exists rec._value\nx = if has then rec._value else 0.0\nlo = float(v: \"${supp_v_min}\")\nhi = float(v: \"${supp_v_max}\")\nparts = strings.split(v: strings.replaceAll(v: \"${supp_range}\", t: \",\", u: \"_\"), t: \"_\")\nfixed = length(arr: parts) == 2\narray.from(rows: [{color: if x >= lo and x < hi then \"green\" else \"red\",\n                    min: if fixed then float(v: parts[0]) else lo - 1.5,\n                    max: if fixed then float(v: parts[1]) else hi + 1.0, has: has}])\n  |> filter(fn: (r) => r.has)\n  |> keep(columns: [\"color\", \"min\", \"max\"])",
+          "refId": "CFG"
         }
       ],
       "title": "SUPP voltage",
@@ -945,8 +945,12 @@
               "type": "range"
             },
             {
-              "type": "value",
               "options": {
+                "-1": {
+                  "color": "#5a5d63",
+                  "index": 97,
+                  "text": "no data"
+                },
                 "-100": {
                   "color": "rgba(255, 255, 255, 0.09)",
                   "index": 98,
@@ -956,13 +960,9 @@
                   "color": "rgba(255, 255, 255, 0.035)",
                   "index": 99,
                   "text": " "
-                },
-                "-1": {
-                  "color": "#5a5d63",
-                  "index": 97,
-                  "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "thresholds": {
@@ -977,7 +977,13 @@
         },
         "overrides": []
       },
-      "id": 16,
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "id": 55,
       "options": {
         "alignValue": "left",
         "legend": {
@@ -1000,8 +1006,17 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "query": "import \"array\"\nbase = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"HVCState\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toInt()\n  |> group()\n\n// every state change (so even 1 s steps show)\nchanges = base\n  |> sort(columns: [\"_time\"])\n  |> duplicate(column: \"_value\", as: \"s\")\n  |> difference(columns: [\"_value\"], keepFirst: true)\n  |> filter(fn: (r) => not exists r._value or r._value != 0)\n  |> keep(columns: [\"_time\", \"s\"])\n// gaps: time windows (at least the board timeout, 'board_timeout_s', so normal gaps between\n// messages don't count) with no message from the HVC get a -1 (No HVC data) point at their start.\n// Windows start at the start of the time range; the last one is cut short by the end of the range,\n// so it only counts if it's a full window long.\nminWin = int(v: float(v: \"${board_timeout_s}\") * 1000000000.0)\nwin = if int(v: v.windowPeriod) > minWin then int(v: v.windowPeriod) else minWin\noff = int(v: v.timeRangeStart) % win\ngaps = base\n  |> aggregateWindow(every: duration(v: win), offset: duration(v: off), fn: count, createEmpty: true, timeSrc: \"_start\")\n  |> filter(fn: (r) => r._value == 0 and int(v: r._time) <= int(v: v.timeRangeStop) - win)\n  |> map(fn: (r) => ({_time: r._time, s: -1}))\n// after a gap: the first message of every window, at its own time, so a state that continues\n// after a gap starts again exactly when its message arrived (never earlier)\nfirsts = base\n  |> window(every: duration(v: win), offset: duration(v: off))\n  |> first()\n  |> window(every: inf)\n  |> group()\n  |> map(fn: (r) => ({_time: r._time, s: r._value}))\n// the current state again at the end, so its bar reaches the right edge\nnow = base\n  |> last()\n  |> map(fn: (r) => ({_time: v.timeRangeStop, s: r._value}))\n\nmerged = union(tables: [changes, gaps, firsts])\n  |> sort(columns: [\"_time\"])\n  // drop repeats, keep each change\n  |> duplicate(column: \"s\", as: \"_value\")\n  |> difference(columns: [\"_value\"], keepFirst: true)\n  |> filter(fn: (r) => not exists r._value or r._value != 0)\n  |> keep(columns: [\"_time\", \"s\"])\n\n// nothing from the HVC in the time range: every row still shows, 'No HVC data' across the width\nhasRec = base |> count() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists hasRec._value and hasRec._value > 0\nempty = array.from(rows: [{_time: v.timeRangeStart, s: -1}, {_time: v.timeRangeStop, s: -1}])\n  |> filter(fn: (r) => not hasData)\n\nunion(tables: [merged, now, empty])\n  |> sort(columns: [\"_time\"])\n  // one column (row) per state: the state's number while in it, a lane value otherwise\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"  No HVC data\": if r.s == -1 then -1 else -100,\n      \"  Reset\": if r.s == 0 then 0 else -101,\n      \"  TEL startup\": if r.s == 1 then 1 else -100,\n      \"  MST handshake\": if r.s == 2 then 2 else -101,\n      \"  MST status check\": if r.s == 3 then 3 else -100,\n      \"  Fans power-up\": if r.s == 4 then 4 else -101,\n      \"  HV connect\": if r.s == 5 then 5 else -100,\n      \"  Discharge relay\": if r.s == 6 then 6 else -101,\n      \"  Motor precharge\": if r.s == 7 then 7 else -100,\n      \"  MPPT precharge\": if r.s == 8 then 8 else -101,\n      \"  Close LLIM\": if r.s == 9 then 9 else -100,\n      \"  Close HLIM\": if r.s == 10 then 10 else -101,\n      \"  LV power-up\": if r.s == 11 then 11 else -100,\n      \"  Monitoring\": if r.s == 12 then 12 else -101,\n      \"  FAULT\": if r.s == 13 then 13 else -100}))",
+          "query": "import \"array\"\nbase = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"HVCState\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toInt()\n  |> group()\n\n// every state change (so even 1 s steps show)\nchanges = base\n  |> sort(columns: [\"_time\"])\n  |> duplicate(column: \"_value\", as: \"s\")\n  |> difference(columns: [\"_value\"], keepFirst: true)\n  |> filter(fn: (r) => not exists r._value or r._value != 0)\n  |> keep(columns: [\"_time\", \"s\"])\n// gaps: time windows (at least the board timeout, 'board_timeout_s', so normal gaps between\n// messages don't count) with no message from the HVC get a -1 (No HVC data) point at their start.\n// Windows start at the start of the time range; the last one is cut short by the end of the range,\n// so it only counts if it's a full window long.\nminWin = int(v: float(v: \"${board_timeout_s}\") * 1000000000.0)\nwin = if int(v: v.windowPeriod) > minWin then int(v: v.windowPeriod) else minWin\noff = int(v: v.timeRangeStart) % win\ngaps = base\n  |> aggregateWindow(every: duration(v: win), offset: duration(v: off), fn: count, createEmpty: true, timeSrc: \"_start\")\n  |> filter(fn: (r) => r._value == 0 and int(v: r._time) <= int(v: v.timeRangeStop) - win)\n  |> map(fn: (r) => ({_time: r._time, s: -1}))\n// after a gap: the first message of every window, at its own time, so a state that continues\n// after a gap starts again exactly when its message arrived (never earlier)\nfirsts = base\n  |> window(every: duration(v: win), offset: duration(v: off))\n  |> first()\n  |> window(every: inf)\n  |> group()\n  |> map(fn: (r) => ({_time: r._time, s: r._value}))\n// the current state again at the end, so its bar reaches the right edge\nnow = base\n  |> last()\n  |> map(fn: (r) => ({_time: v.timeRangeStop, s: r._value}))\n\nmerged = union(tables: [changes, gaps, firsts])\n  |> sort(columns: [\"_time\"])\n  // drop repeats, keep each change\n  |> duplicate(column: \"s\", as: \"_value\")\n  |> difference(columns: [\"_value\"], keepFirst: true)\n  |> filter(fn: (r) => not exists r._value or r._value != 0)\n  |> keep(columns: [\"_time\", \"s\"])\n\n// nothing from the HVC in the time range: every row still shows, 'No HVC data' across the width\nhasRec = base |> count() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists hasRec._value and hasRec._value > 0\nempty = array.from(rows: [{_time: v.timeRangeStart, s: -1}, {_time: v.timeRangeStop, s: -1}])\n  |> filter(fn: (r) => not hasData)\n\nunion(tables: [merged, now, empty])\n  |> sort(columns: [\"_time\"])\n  // one column (row) per state: the state's number while in it, a lane value otherwise\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"  No HVC data\": if r.s == -1 then -1 else -100,\n      \"  Reset\": if r.s == 0 then 0 else -101,\n      \"  TEL startup\": if r.s == 1 then 1 else -100,\n      \"  MST handshake\": if r.s == 2 then 2 else -101,\n      \"  MST status check\": if r.s == 3 then 3 else -100,\n      \"  Fans power-up\": if r.s == 4 then 4 else -101,\n      \"  HV connect\": if r.s == 5 then 5 else -100,\n      \"  Discharge relay\": if r.s == 6 then 6 else -101,\n      \"  Motor precharge\": if r.s == 7 then 7 else -100,\n      \"  MPPT precharge\": if r.s == 8 then 8 else -101,\n      \"  Close LLIM\": if r.s == 9 then 9 else -100,\n      \"  Close HLIM\": if r.s == 10 then 10 else -101,\n      \"  LV power-up\": if r.s == 11 then 11 else -100,\n      \"  Monitoring\": if r.s == 12 then 12 else -101,\n      \"  FAULT\": if r.s == 13 then 13 else -100}))",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "hide": false,
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"HVC\" and r._field == \"I2CFault\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r.car == \"${car}\")\n  |> toInt()\n  |> map(fn: (r) => ({\n      _time: r._time,\n      car: r.car,\n      \"  I2C fault\": if r._value == 1 then 13 else -101\n  }))\n  |> group(columns: [\"car\"])\n  |> sort(columns: [\"_time\"])",
+          "refId": "B"
         }
       ],
       "title": "HVC state history",
@@ -1010,35 +1025,29 @@
           "id": "organize",
           "options": {
             "excludeByName": {},
-            "renameByName": {},
             "indexByName": {
               "_time": 0,
-              "  No HVC data": 1,
-              "  Reset": 2,
-              "  TEL startup": 3,
-              "  MST handshake": 4,
-              "  MST status check": 5,
+              "  Close HLIM": 12,
+              "  Close LLIM": 11,
+              "  Discharge relay": 8,
+              "  FAULT": 15,
               "  Fans power-up": 6,
               "  HV connect": 7,
-              "  Discharge relay": 8,
-              "  Motor precharge": 9,
-              "  MPPT precharge": 10,
-              "  Close LLIM": 11,
-              "  Close HLIM": 12,
               "  LV power-up": 13,
+              "  MPPT precharge": 10,
+              "  MST handshake": 4,
+              "  MST status check": 5,
               "  Monitoring": 14,
-              "  FAULT": 15
-            }
+              "  Motor precharge": 9,
+              "  No HVC data": 1,
+              "  Reset": 2,
+              "  TEL startup": 3
+            },
+            "renameByName": {}
           }
         }
       ],
-      "type": "state-timeline",
-      "gridPos": {
-        "h": 10,
-        "w": 8,
-        "x": 16,
-        "y": 4
-      }
+      "type": "state-timeline"
     },
     {
       "datasource": {
@@ -1794,7 +1803,6 @@
           },
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "0": {
                   "color": "#1f4a2c",
@@ -1816,17 +1824,18 @@
                   "index": 3,
                   "text": "TIMEOUT"
                 }
-              }
+              },
+              "type": "value"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#3a3d44",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -1875,7 +1884,7 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "query": "import \"array\"\nimport \"dict\"\n\nnames = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: \"E-Stop\"},\n    {key: \"ImdFault\", value: \"IMD GPIO\"},\n    {key: \"OvercurrentFault\", value: \"Overcurrent\"},\n    {key: \"ReverseCurrentFault\", value: \"Reverse current\"},\n    {key: \"MstFault\", value: \"MST GPIO\"},\n    {key: \"MstUnhealthy\", value: \"MST CAN\"},\n    {key: \"DistFaultFlag\", value: \"DIST\"},\n    {key: \"DcdcFault\", value: \"DCDC\"},\n    {key: \"DcdcOvertempFault\", value: \"DCDC overtemp\"},\n    {key: \"SuppFault\", value: \"SUPP inactive\"},\n    {key: \"HVCWatchdogReset\", value: \"Watchdog\"}\n])\norder = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: 0},\n    {key: \"ImdFault\", value: 1},\n    {key: \"OvercurrentFault\", value: 2},\n    {key: \"ReverseCurrentFault\", value: 3},\n    {key: \"MstFault\", value: 4},\n    {key: \"MstUnhealthy\", value: 5},\n    {key: \"DistFaultFlag\", value: 6},\n    {key: \"DcdcFault\", value: 7},\n    {key: \"DcdcOvertempFault\", value: 8},\n    {key: \"SuppFault\", value: 9},\n    {key: \"HVCWatchdogReset\", value: 10}\n])\n// 1 = fault (red), 2 = warning (yellow), 3 = timeout (red)\nkinds = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: 1.0},\n    {key: \"ImdFault\", value: 1.0},\n    {key: \"OvercurrentFault\", value: 1.0},\n    {key: \"ReverseCurrentFault\", value: 1.0},\n    {key: \"MstFault\", value: 1.0},\n    {key: \"MstUnhealthy\", value: 1.0},\n    {key: \"DistFaultFlag\", value: 1.0},\n    {key: \"DcdcFault\", value: 1.0},\n    {key: \"DcdcOvertempFault\", value: 1.0},\n    {key: \"SuppFault\", value: 1.0},\n    {key: \"HVCWatchdogReset\", value: 1.0}\n])\n\nflags = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"EstopFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"ImdFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"OvercurrentFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"ReverseCurrentFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"MstFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"MstUnhealthy\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DistFaultFlag\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DcdcFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DcdcOvertempFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"HVCWatchdogReset\"))\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> map(fn: (r) => ({r with\n      Name: dict.get(dict: names, key: r._field, default: r._field),\n      o: dict.get(dict: order, key: r._field, default: 99),\n      _value: if r._value > 0.5 then dict.get(dict: kinds, key: r._field, default: 1.0) else 0.0}))\n\ndata = flags\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Name\", \"_value\"])\n\n// every item is always shown: anything without data gets the marker -999999 (\"no data\")\nnodataOrder = dict.fromList(pairs: [\n    {key: \"E-Stop\", value: 0},\n    {key: \"IMD GPIO\", value: 1},\n    {key: \"Overcurrent\", value: 2},\n    {key: \"Reverse current\", value: 3},\n    {key: \"MST GPIO\", value: 4},\n    {key: \"MST CAN\", value: 5},\n    {key: \"DIST\", value: 6},\n    {key: \"DCDC\", value: 7},\n    {key: \"DCDC overtemp\", value: 8},\n    {key: \"SUPP inactive\", value: 9},\n    {key: \"Watchdog\", value: 10}\n])\nunion(tables: [\n    array.from(rows: [\n    {Name: \"E-Stop\", _value: -999999.0},\n    {Name: \"IMD GPIO\", _value: -999999.0},\n    {Name: \"Overcurrent\", _value: -999999.0},\n    {Name: \"Reverse current\", _value: -999999.0},\n    {Name: \"MST GPIO\", _value: -999999.0},\n    {Name: \"MST CAN\", _value: -999999.0},\n    {Name: \"DIST\", _value: -999999.0},\n    {Name: \"DCDC\", _value: -999999.0},\n    {Name: \"DCDC overtemp\", _value: -999999.0},\n    {Name: \"SUPP inactive\", _value: -999999.0},\n    {Name: \"Watchdog\", _value: -999999.0}\n    ]),\n    data |> keep(columns: [\"Name\", \"_value\"])\n])\n  |> group(columns: [\"Name\"])\n  |> max(column: \"_value\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Name, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> map(fn: (r) => ({r with Name: if r._value == -999999.0 then r.Name + \" · no data\" else r.Name}))\n  |> keep(columns: [\"Name\", \"_value\"])",
+          "query": "import \"array\"\nimport \"dict\"\n\nnames = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: \"E-Stop\"},\n    {key: \"ImdFault\", value: \"IMD GPIO\"},\n    {key: \"OvercurrentFault\", value: \"Overcurrent\"},\n    {key: \"ReverseCurrentFault\", value: \"Reverse current\"},\n    {key: \"MstFault\", value: \"MST GPIO\"},\n    {key: \"MstUnhealthy\", value: \"MST CAN\"},\n    {key: \"DistFaultFlag\", value: \"DIST\"},\n    {key: \"DcdcFault\", value: \"DCDC\"},\n    {key: \"DcdcOvertempFault\", value: \"DCDC overtemp\"},\n    {key: \"SuppFault\", value: \"SUPP inactive\"},\n    {key: \"HVCWatchdogReset\", value: \"Watchdog\"},\n    {key: \"I2CFault\", value: \"I2C fault\"}\n])\n\norder = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: 0},\n    {key: \"ImdFault\", value: 1},\n    {key: \"OvercurrentFault\", value: 2},\n    {key: \"ReverseCurrentFault\", value: 3},\n    {key: \"MstFault\", value: 4},\n    {key: \"MstUnhealthy\", value: 5},\n    {key: \"DistFaultFlag\", value: 6},\n    {key: \"DcdcFault\", value: 7},\n    {key: \"DcdcOvertempFault\", value: 8},\n    {key: \"SuppFault\", value: 9},\n    {key: \"HVCWatchdogReset\", value: 10},\n    {key: \"I2CFault\", value: 17}\n])\n\n// 1 = fault (red), 2 = warning (yellow), 3 = timeout (red)\nkinds = dict.fromList(pairs: [\n    {key: \"EstopFault\", value: 1.0},\n    {key: \"ImdFault\", value: 1.0},\n    {key: \"OvercurrentFault\", value: 1.0},\n    {key: \"ReverseCurrentFault\", value: 1.0},\n    {key: \"MstFault\", value: 1.0},\n    {key: \"MstUnhealthy\", value: 1.0},\n    {key: \"DistFaultFlag\", value: 1.0},\n    {key: \"DcdcFault\", value: 1.0},\n    {key: \"DcdcOvertempFault\", value: 1.0},\n    {key: \"SuppFault\", value: 1.0},\n    {key: \"HVCWatchdogReset\", value: 1.0},\n    {key: \"I2CFault\", value: 1.0}\n])\n\nflags = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"EstopFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"ImdFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"OvercurrentFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"ReverseCurrentFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"MstFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"MstUnhealthy\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DistFaultFlag\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DcdcFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"DcdcOvertempFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppFault\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"HVCWatchdogReset\")\n      or (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"I2CFault\"))\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> map(fn: (r) => ({r with\n      Name: dict.get(dict: names, key: r._field, default: r._field),\n      o: dict.get(dict: order, key: r._field, default: 99),\n      _value: if r._value > 0.5 then dict.get(dict: kinds, key: r._field, default: 1.0) else 0.0}))\n\ndata = flags\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Name\", \"_value\"])\n\n// Every item is always shown. Missing data gets the marker -999999.\nnodataOrder = dict.fromList(pairs: [\n    {key: \"E-Stop\", value: 0},\n    {key: \"IMD GPIO\", value: 1},\n    {key: \"Overcurrent\", value: 2},\n    {key: \"Reverse current\", value: 3},\n    {key: \"MST GPIO\", value: 4},\n    {key: \"MST CAN\", value: 5},\n    {key: \"DIST\", value: 6},\n    {key: \"DCDC\", value: 7},\n    {key: \"DCDC overtemp\", value: 8},\n    {key: \"SUPP inactive\", value: 9},\n    {key: \"Watchdog\", value: 10},\n    {key: \"I2C fault\", value: 17}\n])\n\nunion(tables: [\n    array.from(rows: [\n        {Name: \"E-Stop\", _value: -999999.0},\n        {Name: \"IMD GPIO\", _value: -999999.0},\n        {Name: \"Overcurrent\", _value: -999999.0},\n        {Name: \"Reverse current\", _value: -999999.0},\n        {Name: \"MST GPIO\", _value: -999999.0},\n        {Name: \"MST CAN\", _value: -999999.0},\n        {Name: \"DIST\", _value: -999999.0},\n        {Name: \"DCDC\", _value: -999999.0},\n        {Name: \"DCDC overtemp\", _value: -999999.0},\n        {Name: \"SUPP inactive\", _value: -999999.0},\n        {Name: \"Watchdog\", _value: -999999.0},\n        {Name: \"I2C fault\", _value: -999999.0}\n    ]),\n    data |> keep(columns: [\"Name\", \"_value\"])\n])\n  |> group(columns: [\"Name\"])\n  |> max(column: \"_value\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Name, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> map(fn: (r) => ({r with Name: if r._value == -999999.0 then r.Name + \" · no data\" else r.Name}))\n  |> keep(columns: [\"Name\", \"_value\"])",
           "refId": "A"
         }
       ],
@@ -1895,7 +1904,6 @@
           },
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "0": {
                   "color": "#1f4a2c",
@@ -1917,17 +1925,18 @@
                   "index": 3,
                   "text": "TIMEOUT"
                 }
-              }
+              },
+              "type": "value"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#3a3d44",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -1996,7 +2005,6 @@
           },
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "0": {
                   "color": "#1f4a2c",
@@ -2018,17 +2026,18 @@
                   "index": 3,
                   "text": "TIMEOUT"
                 }
-              }
+              },
+              "type": "value"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#3a3d44",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -2907,37 +2916,37 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "A",
-          "query": "v = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> set(key: \"_field\", value: \"V\")\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n\ni = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"PackCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> set(key: \"_field\", value: \"I\")\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n\nunion(tables: [v, i])\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.V and exists r.I)\n  |> map(fn: (r) => ({_time: r._time, _value: r.V * r.I / 1000.0}))\n  |> sort(columns: [\"_time\"])"
+          "query": "v = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> set(key: \"_field\", value: \"V\")\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n\ni = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"PackCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> set(key: \"_field\", value: \"I\")\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n\nunion(tables: [v, i])\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> filter(fn: (r) => exists r.V and exists r.I)\n  |> map(fn: (r) => ({_time: r._time, _value: r.V * r.I / 1000.0}))\n  |> sort(columns: [\"_time\"])",
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "Z",
-          "query": "import \"array\"\n\narray.from(rows: [{_time: v.timeRangeStart, _value: 0.0}, {_time: v.timeRangeStop, _value: 0.0}])"
+          "query": "import \"array\"\n\narray.from(rows: [{_time: v.timeRangeStart, _value: 0.0}, {_time: v.timeRangeStop, _value: 0.0}])",
+          "refId": "Z"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "C",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Y-axis range from the \"power_range\" dropdown at the top of the dashboard, drawn as two invisible lines.\n// \"auto\" = fit the data, but never zoom in tighter than 5 so noise stays flat.\nsel = \"${power_range}\"\nparts = strings.split(v: strings.replaceAll(v: sel, t: \",\", u: \"_\"), t: \"_\")\nisAuto = length(arr: parts) != 2\n\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"PackCurrent\"))\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0 * float(v: \"${cell_v_max}\") * float(v: \"${cells_in_series}\") / 1000.0}))\n  |> group()\nmnRec = data |> min() |> findRecord(fn: (key) => true, idx: 0)\nmxRec = data |> max() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists mnRec._value\ndMin = if hasData then mnRec._value else 0.0\ndMax = if hasData then mxRec._value else 0.0\nmid = (dMin + dMax) / 2.0\nhalf = if (dMax - dMin) / 2.0 > 2.5000 then (dMax - dMin) / 2.0 else 2.5000\n\nlo = if isAuto then mid - half else float(v: parts[0])\nhi = if isAuto then mid + half else float(v: parts[1])\n\narray.from(rows: [\n    {_time: v.timeRangeStart, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStop, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStart, bound: \"axis max\", _value: hi},\n    {_time: v.timeRangeStop, bound: \"axis max\", _value: hi}\n])\n  |> filter(fn: (r) => not isAuto or hasData)\n  |> group(columns: [\"bound\"])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Y-axis range from the \"power_range\" dropdown at the top of the dashboard, drawn as two invisible lines.\n// \"auto\" = fit the data, but never zoom in tighter than 5 so noise stays flat.\nsel = \"${power_range}\"\nparts = strings.split(v: strings.replaceAll(v: sel, t: \",\", u: \"_\"), t: \"_\")\nisAuto = length(arr: parts) != 2\n\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => (r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"PackCurrent\"))\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0 * float(v: \"${cell_v_max}\") * float(v: \"${cells_in_series}\") / 1000.0}))\n  |> group()\nmnRec = data |> min() |> findRecord(fn: (key) => true, idx: 0)\nmxRec = data |> max() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists mnRec._value\ndMin = if hasData then mnRec._value else 0.0\ndMax = if hasData then mxRec._value else 0.0\nmid = (dMin + dMax) / 2.0\nhalf = if (dMax - dMin) / 2.0 > 2.5000 then (dMax - dMin) / 2.0 else 2.5000\n\nlo = if isAuto then mid - half else float(v: parts[0])\nhi = if isAuto then mid + half else float(v: parts[1])\n\narray.from(rows: [\n    {_time: v.timeRangeStart, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStop, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStart, bound: \"axis max\", _value: hi},\n    {_time: v.timeRangeStop, bound: \"axis max\", _value: hi}\n])\n  |> filter(fn: (r) => not isAuto or hasData)\n  |> group(columns: [\"bound\"])",
+          "refId": "C"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "L",
-          "query": "import \"array\"\nimport \"math\"\n\n// Latest value shown under the graph, e.g. \"Pack power: 13.6 kW\" (an invisible series named with its value)\nfmt = (x, d) => {\n    scale = if d == 3 then 1000 else if d == 2 then 100 else if d == 1 then 10 else 1\n    n = int(v: math.round(x: math.abs(x: x) * float(v: scale)))\n    f = n % scale\n    pad = if d == 3 and f < 10 then \"00\" else if d == 3 and f < 100 then \"0\" else if d == 2 and f < 10 then \"0\" else \"\"\n    return (if x < 0.0 and n > 0 then \"-\" else \"\") + string(v: n / scale) + (if d == 0 then \"\" else \".\" + pad + string(v: f))\n}\nvRec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\" and r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\niRec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"PackCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nrec = {_value: if exists vRec._value and exists iRec._value then vRec._value * iRec._value / 1000.0 else 0.0}\nok = exists vRec._value and exists iRec._value\n\narray.from(rows: [{_time: v.timeRangeStop, _value: if exists rec._value then rec._value else 0.0, _field: \"Pack power: \" + fmt(x: if exists rec._value then rec._value else 0.0, d: 2) + \" kW\", ok: ok}])\n  |> filter(fn: (r) => r.ok)\n  |> drop(columns: [\"ok\"])\n  |> group(columns: [\"_field\"])"
+          "query": "import \"array\"\nimport \"math\"\n\n// Latest value shown under the graph, e.g. \"Pack power: 13.6 kW\" (an invisible series named with its value)\nfmt = (x, d) => {\n    scale = if d == 3 then 1000 else if d == 2 then 100 else if d == 1 then 10 else 1\n    n = int(v: math.round(x: math.abs(x: x) * float(v: scale)))\n    f = n % scale\n    pad = if d == 3 and f < 10 then \"00\" else if d == 3 and f < 100 then \"0\" else if d == 2 and f < 10 then \"0\" else \"\"\n    return (if x < 0.0 and n > 0 then \"-\" else \"\") + string(v: n / scale) + (if d == 0 then \"\" else \".\" + pad + string(v: f))\n}\nvRec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MST\" and r[\"_field\"] == \"TotalVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\niRec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"PackCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nrec = {_value: if exists vRec._value and exists iRec._value then vRec._value * iRec._value / 1000.0 else 0.0}\nok = exists vRec._value and exists iRec._value\n\narray.from(rows: [{_time: v.timeRangeStop, _value: if exists rec._value then rec._value else 0.0, _field: \"Pack power: \" + fmt(x: if exists rec._value then rec._value else 0.0, d: 2) + \" kW\", ok: ok}])\n  |> filter(fn: (r) => r.ok)\n  |> drop(columns: [\"ok\"])\n  |> group(columns: [\"_field\"])",
+          "refId": "L"
         }
       ],
       "title": "Pack power",
-      "type": "timeseries",
-      "transformations": []
+      "transformations": [],
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -3823,37 +3832,37 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "A",
-          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: true)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])"
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\")\n  |> filter(fn: (r) => r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: true)\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> keep(columns: [\"_time\", \"_value\"])",
+          "refId": "A"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "G",
-          "query": "import \"array\"\n\n// SUPP low / high settings (Dashboard settings -> Variables) as dashed guide lines\nlo = float(v: \"${supp_v_min}\")\nhi = float(v: \"${supp_v_max}\")\narray.from(rows: [\n    {_time: v.timeRangeStart, _value: lo, _field: \"SUPP low: ${supp_v_min} V\"},\n    {_time: v.timeRangeStop, _value: lo, _field: \"SUPP low: ${supp_v_min} V\"},\n    {_time: v.timeRangeStart, _value: hi, _field: \"SUPP high: ${supp_v_max} V\"},\n    {_time: v.timeRangeStop, _value: hi, _field: \"SUPP high: ${supp_v_max} V\"}\n])\n  |> group(columns: [\"_field\"])"
+          "query": "import \"array\"\n\n// SUPP low / high settings (Dashboard settings -> Variables) as dashed guide lines\nlo = float(v: \"${supp_v_min}\")\nhi = float(v: \"${supp_v_max}\")\narray.from(rows: [\n    {_time: v.timeRangeStart, _value: lo, _field: \"SUPP low: ${supp_v_min} V\"},\n    {_time: v.timeRangeStop, _value: lo, _field: \"SUPP low: ${supp_v_min} V\"},\n    {_time: v.timeRangeStart, _value: hi, _field: \"SUPP high: ${supp_v_max} V\"},\n    {_time: v.timeRangeStop, _value: hi, _field: \"SUPP high: ${supp_v_max} V\"}\n])\n  |> group(columns: [\"_field\"])",
+          "refId": "G"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "C",
-          "query": "import \"array\"\nimport \"strings\"\n\n// Y-axis range from the \"supp_range\" dropdown at the top of the dashboard, drawn as two invisible lines.\n// \"auto\" = fit the data, but never zoom in tighter than 1 so noise stays flat.\nsel = \"${supp_range}\"\nparts = strings.split(v: strings.replaceAll(v: sel, t: \",\", u: \"_\"), t: \"_\")\nisAuto = length(arr: parts) != 2\n\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\nmnRec = data |> min() |> findRecord(fn: (key) => true, idx: 0)\nmxRec = data |> max() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists mnRec._value\ndMin = if hasData then mnRec._value else 0.0\ndMax = if hasData then mxRec._value else 0.0\nmid = (dMin + dMax) / 2.0\nhalf = if (dMax - dMin) / 2.0 > 0.5000 then (dMax - dMin) / 2.0 else 0.5000\n\nlo = if isAuto then mid - half else float(v: parts[0])\nhi = if isAuto then mid + half else float(v: parts[1])\n\narray.from(rows: [\n    {_time: v.timeRangeStart, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStop, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStart, bound: \"axis max\", _value: hi},\n    {_time: v.timeRangeStop, bound: \"axis max\", _value: hi}\n])\n  |> filter(fn: (r) => not isAuto or hasData)\n  |> group(columns: [\"bound\"])"
+          "query": "import \"array\"\nimport \"strings\"\n\n// Y-axis range from the \"supp_range\" dropdown at the top of the dashboard, drawn as two invisible lines.\n// \"auto\" = fit the data, but never zoom in tighter than 1 so noise stays flat.\nsel = \"${supp_range}\"\nparts = strings.split(v: strings.replaceAll(v: sel, t: \",\", u: \"_\"), t: \"_\")\nisAuto = length(arr: parts) != 2\n\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> group()\nmnRec = data |> min() |> findRecord(fn: (key) => true, idx: 0)\nmxRec = data |> max() |> findRecord(fn: (key) => true, idx: 0)\nhasData = exists mnRec._value\ndMin = if hasData then mnRec._value else 0.0\ndMax = if hasData then mxRec._value else 0.0\nmid = (dMin + dMax) / 2.0\nhalf = if (dMax - dMin) / 2.0 > 0.5000 then (dMax - dMin) / 2.0 else 0.5000\n\nlo = if isAuto then mid - half else float(v: parts[0])\nhi = if isAuto then mid + half else float(v: parts[1])\n\narray.from(rows: [\n    {_time: v.timeRangeStart, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStop, bound: \"axis min\", _value: lo},\n    {_time: v.timeRangeStart, bound: \"axis max\", _value: hi},\n    {_time: v.timeRangeStop, bound: \"axis max\", _value: hi}\n])\n  |> filter(fn: (r) => not isAuto or hasData)\n  |> group(columns: [\"bound\"])",
+          "refId": "C"
         },
         {
           "datasource": {
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "L",
-          "query": "import \"array\"\nimport \"math\"\n\n// Latest value shown under the graph, e.g. \"SUPP voltage: 13.6 V\" (an invisible series named with its value)\nfmt = (x, d) => {\n    scale = if d == 3 then 1000 else if d == 2 then 100 else if d == 1 then 10 else 1\n    n = int(v: math.round(x: math.abs(x: x) * float(v: scale)))\n    f = n % scale\n    pad = if d == 3 and f < 10 then \"00\" else if d == 3 and f < 100 then \"0\" else if d == 2 and f < 10 then \"0\" else \"\"\n    return (if x < 0.0 and n > 0 then \"-\" else \"\") + string(v: n / scale) + (if d == 0 then \"\" else \".\" + pad + string(v: f))\n}\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\n\narray.from(rows: [{_time: v.timeRangeStop, _value: if exists rec._value then rec._value else 0.0, _field: \"SUPP voltage: \" + fmt(x: if exists rec._value then rec._value else 0.0, d: 2) + \" V\", ok: exists rec._value}])\n  |> filter(fn: (r) => r.ok)\n  |> drop(columns: [\"ok\"])\n  |> group(columns: [\"_field\"])"
+          "query": "import \"array\"\nimport \"math\"\n\n// Latest value shown under the graph, e.g. \"SUPP voltage: 13.6 V\" (an invisible series named with its value)\nfmt = (x, d) => {\n    scale = if d == 3 then 1000 else if d == 2 then 100 else if d == 1 then 10 else 1\n    n = int(v: math.round(x: math.abs(x: x) * float(v: scale)))\n    f = n % scale\n    pad = if d == 3 and f < 10 then \"00\" else if d == 3 and f < 100 then \"0\" else if d == 2 and f < 10 then \"0\" else \"\"\n    return (if x < 0.0 and n > 0 then \"-\" else \"\") + string(v: n / scale) + (if d == 0 then \"\" else \".\" + pad + string(v: f))\n}\nrec = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"SuppVoltage\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value / 1000.0}))\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\n\narray.from(rows: [{_time: v.timeRangeStop, _value: if exists rec._value then rec._value else 0.0, _field: \"SUPP voltage: \" + fmt(x: if exists rec._value then rec._value else 0.0, d: 2) + \" V\", ok: exists rec._value}])\n  |> filter(fn: (r) => r.ok)\n  |> drop(columns: [\"ok\"])\n  |> group(columns: [\"_field\"])",
+          "refId": "L"
         }
       ],
       "title": "SUPP voltage   |   OK ${supp_v_min} – ${supp_v_max} V",
-      "type": "timeseries",
-      "transformations": []
+      "transformations": [],
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -3869,14 +3878,14 @@
           "decimals": 0,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "max": 1000,
@@ -3986,8 +3995,8 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "T",
-          "query": "import \"dict\"\nimport \"array\"\n\n// Total LV rail current (HVC) and what's left for the boards DIST doesn't monitor\n// (DIST's eFuse channels and its TEL current sensor)\ntotal = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"LvCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value * 1.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\ndist = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DIST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"DRDCurrent\" or r[\"_field\"] == \"MDICurrent\" or r[\"_field\"] == \"SpareControlCurrent\" or r[\"_field\"] == \"SpareMuxCurrent\" or r[\"_field\"] == \"SpareCurrent\" or r[\"_field\"] == \"TELCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> sum()\n  |> findRecord(fn: (key) => true, idx: 0)\nt = if exists total._value then total._value else 0.0\nother = t - (if exists dist._value then dist._value else 0.0)\n\ndata = array.from(rows: [\n    {Channel: \"Total 12 V\", _value: t, o: 0},\n    {Channel: \"Other boards\", _value: if other > 0.0 then other else 0.0, o: 1}\n])\n  |> filter(fn: (r) => exists total._value)\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"_value\"])\n  |> rename(columns: {_value: \"Total\"})\n\n// every item is always shown: anything without data gets the marker -999999 (\"no data\")\nnodataOrder = dict.fromList(pairs: [\n    {key: \"Total 12 V\", value: 0},\n    {key: \"Other boards\", value: 1}\n])\nunion(tables: [\n    array.from(rows: [\n    {Channel: \"Total 12 V\", Total: -999999.0},\n    {Channel: \"Other boards\", Total: -999999.0}\n    ]),\n    data |> keep(columns: [\"Channel\", \"Total\"])\n])\n  |> group(columns: [\"Channel\"])\n  |> max(column: \"Total\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Channel, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"Total\"])"
+          "query": "import \"dict\"\nimport \"array\"\n\n// Total LV rail current (HVC) and what's left for the boards DIST doesn't monitor\n// (DIST's eFuse channels and its TEL current sensor)\ntotal = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"HVC\" and r[\"_field\"] == \"LvCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> map(fn: (r) => ({r with _value: r._value * 1.0}))\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\ndist = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DIST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"DRDCurrent\" or r[\"_field\"] == \"MDICurrent\" or r[\"_field\"] == \"SpareControlCurrent\" or r[\"_field\"] == \"SpareMuxCurrent\" or r[\"_field\"] == \"SpareCurrent\" or r[\"_field\"] == \"TELCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> sum()\n  |> findRecord(fn: (key) => true, idx: 0)\nt = if exists total._value then total._value else 0.0\nother = t - (if exists dist._value then dist._value else 0.0)\n\ndata = array.from(rows: [\n    {Channel: \"Total 12 V\", _value: t, o: 0},\n    {Channel: \"Other boards\", _value: if other > 0.0 then other else 0.0, o: 1}\n])\n  |> filter(fn: (r) => exists total._value)\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"_value\"])\n  |> rename(columns: {_value: \"Total\"})\n\n// every item is always shown: anything without data gets the marker -999999 (\"no data\")\nnodataOrder = dict.fromList(pairs: [\n    {key: \"Total 12 V\", value: 0},\n    {key: \"Other boards\", value: 1}\n])\nunion(tables: [\n    array.from(rows: [\n    {Channel: \"Total 12 V\", Total: -999999.0},\n    {Channel: \"Other boards\", Total: -999999.0}\n    ]),\n    data |> keep(columns: [\"Channel\", \"Total\"])\n])\n  |> group(columns: [\"Channel\"])\n  |> max(column: \"Total\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Channel, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"Total\"])",
+          "refId": "T"
         },
         {
           "datasource": {
@@ -4002,8 +4011,8 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "TEL",
-          "query": "import \"dict\"\nimport \"array\"\n// TEL supply current from DIST's TEL current sensor (TELCurrent, 0x3A6). No data until DIST\n// runs the TEL current firmware (firmware_v4 PR 169): the bar then just doesn't show.\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DIST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"TELCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> map(fn: (r) => ({r with Channel: \"TEL\", TELmA: r._value}))\n  |> keep(columns: [\"Channel\", \"TELmA\"])\n\n// every item is always shown: anything without data gets the marker -999999 (\"no data\")\nnodataOrder = dict.fromList(pairs: [\n    {key: \"TEL\", value: 0}\n])\nunion(tables: [\n    array.from(rows: [\n    {Channel: \"TEL\", TELmA: -999999.0}\n    ]),\n    data |> keep(columns: [\"Channel\", \"TELmA\"])\n])\n  |> group(columns: [\"Channel\"])\n  |> max(column: \"TELmA\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Channel, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"TELmA\"])"
+          "query": "import \"dict\"\nimport \"array\"\n// TEL supply current from DIST's TEL current sensor (TELCurrent, 0x3A6). No data until DIST\n// runs the TEL current firmware (firmware_v4 PR 169): the bar then just doesn't show.\ndata = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DIST\")\n  |> filter(fn: (r) => r[\"_field\"] == \"TELCurrent\")\n  |> filter(fn: (r) => \"${car}\" == \"All\" or r[\"car\"] == \"${car}\")\n  |> last()\n  |> toFloat()\n  |> group()\n  |> map(fn: (r) => ({r with Channel: \"TEL\", TELmA: r._value}))\n  |> keep(columns: [\"Channel\", \"TELmA\"])\n\n// every item is always shown: anything without data gets the marker -999999 (\"no data\")\nnodataOrder = dict.fromList(pairs: [\n    {key: \"TEL\", value: 0}\n])\nunion(tables: [\n    array.from(rows: [\n    {Channel: \"TEL\", TELmA: -999999.0}\n    ]),\n    data |> keep(columns: [\"Channel\", \"TELmA\"])\n])\n  |> group(columns: [\"Channel\"])\n  |> max(column: \"TELmA\")\n  |> group()\n  |> map(fn: (r) => ({r with o: dict.get(dict: nodataOrder, key: r.Channel, default: 99)}))\n  |> sort(columns: [\"o\"])\n  |> keep(columns: [\"Channel\", \"TELmA\"])",
+          "refId": "TEL"
         },
         {
           "datasource": {
@@ -4052,8 +4061,8 @@
           },
           "decimals": 1,
           "mappings": [],
-          "min": 0,
           "max": 90,
+          "min": 0,
           "noValue": "NO DATA",
           "thresholds": {
             "mode": "absolute",
@@ -4071,6 +4080,12 @@
           "unit": "celsius"
         },
         "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 42
       },
       "id": 49,
       "options": {
@@ -4103,8 +4118,8 @@
             "type": "influxdb",
             "uid": "P951FEA4DE68E13C5"
           },
-          "refId": "CFG",
-          "query": "import \"array\"\n\n// Red zone and dial range from \"dcdc_temp_max\" (Dashboard settings -> Variables)\nfault = float(v: \"${dcdc_temp_max}\")\narray.from(rows: [{threshold1: fault, min: 0.0, max: fault + 10.0}])"
+          "query": "import \"array\"\n\n// Red zone and dial range from \"dcdc_temp_max\" (Dashboard settings -> Variables)\nfault = float(v: \"${dcdc_temp_max}\")\narray.from(rows: [{threshold1: fault, min: 0.0, max: fault + 10.0}])",
+          "refId": "CFG"
         }
       ],
       "title": "DC-DC temperature",
@@ -4134,13 +4149,7 @@
           }
         }
       ],
-      "type": "gauge",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 42
-      }
+      "type": "gauge"
     },
     {
       "collapsed": false,
@@ -4169,14 +4178,14 @@
           "decimals": 3,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -4314,14 +4323,14 @@
           "decimals": 1,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -5371,14 +5380,14 @@
               "type": "value"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -5403,14 +5412,14 @@
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
                       "-999999": {
                         "color": "#8e8e8e",
                         "index": 90,
                         "text": "no data"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
               },
@@ -5450,14 +5459,14 @@
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
                       "-999999": {
                         "color": "#8e8e8e",
                         "index": 90,
                         "text": "no data"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
               },
@@ -5594,14 +5603,14 @@
               "type": "range"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#3a3d44",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "thresholds": {
@@ -5698,14 +5707,14 @@
               "type": "value"
             },
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#3a3d44",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "noValue": "NO DATA",
@@ -5788,14 +5797,14 @@
           "decimals": 2,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "max": 4.5,
@@ -5881,14 +5890,14 @@
           "decimals": 0,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "max": 70,
@@ -5970,14 +5979,14 @@
           "decimals": 0,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "-999999": {
                   "color": "#8e8e8e",
                   "index": 90,
                   "text": "no data"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "max": 1,
@@ -6038,7 +6047,7 @@
       "type": "bargauge"
     }
   ],
-  "refresh": "5s",
+  "refresh": "1s",
   "schemaVersion": 38,
   "style": "dark",
   "tags": [
@@ -6049,7 +6058,7 @@
     "list": [
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "All",
           "value": "All"
         },
@@ -6081,10 +6090,11 @@
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "80 to 140 V (shows pack limits)",
           "value": "80_140"
         },
+        "description": "Y-axis of the Pack voltage graph and scale of the Overview Pack voltage graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "Pack V range",
@@ -6114,15 +6124,15 @@
         ],
         "query": "80 to 140 V (shows pack limits) : 80_140, Auto (zoom to data) : auto, 100 to 130 V : 100_130, 0 to 140 V : 0_140",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Pack voltage graph and scale of the Overview Pack voltage graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
-          "text": "-30 to 180 A (shows current limits)",
-          "value": "-30_180"
+          "selected": false,
+          "text": "Auto (zoom to data)",
+          "value": "auto"
         },
+        "description": "Y-axis of the Pack current graph and scale of the Overview Pack current graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "Pack I range",
@@ -6130,12 +6140,12 @@
         "name": "pack_i_range",
         "options": [
           {
-            "selected": true,
+            "selected": false,
             "text": "-30 to 180 A (shows current limits)",
             "value": "-30_180"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Auto (zoom to data)",
             "value": "auto"
           },
@@ -6152,15 +6162,15 @@
         ],
         "query": "-30 to 180 A (shows current limits) : -30_180, Auto (zoom to data) : auto, -10 to 10 A : -10_10, -50 to 100 A : -50_100",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Pack current graph and scale of the Overview Pack current graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "0 to 140 V (full precharge)",
           "value": "0_140"
         },
+        "description": "Y-axis of the Motor / MPPT precharge graphs. 0 to 140 V shows the whole climb from 0 V to pack voltage and the done-% line; Auto zooms to the data.",
         "hide": 0,
         "includeAll": false,
         "label": "Precharge range",
@@ -6185,15 +6195,15 @@
         ],
         "query": "0 to 140 V (full precharge) : 0_140, Auto (zoom to data) : auto, 100 to 140 V : 100_140",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Motor / MPPT precharge graphs. 0 to 140 V shows the whole climb from 0 V to pack voltage and the done-% line; Auto zooms to the data."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "Auto (zoom to data)",
           "value": "auto"
         },
+        "description": "Y-axis of the Pack power graph and scale of the Overview Pack power graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "Pack P range",
@@ -6218,15 +6228,15 @@
         ],
         "query": "Auto (zoom to data) : auto, -5 to 20 kW : -5_20, -5 to 10 kW : -5_10",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Pack power graph and scale of the Overview Pack power graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "8 to 16 V (shows SUPP limits)",
           "value": "8_16"
         },
+        "description": "Y-axis of the SUPP voltage graph and scale of the Overview SUPP graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "SUPP range",
@@ -6251,15 +6261,15 @@
         ],
         "query": "8 to 16 V (shows SUPP limits) : 8_16, Auto (zoom to data) : auto, 12 to 14.5 V : 12_14.5",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the SUPP voltage graph and scale of the Overview SUPP graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "Auto (zoom to data)",
           "value": "auto"
         },
+        "description": "Y-axis of the Cell voltages over time graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "Cell V range",
@@ -6284,15 +6294,15 @@
         ],
         "query": "Auto (zoom to data) : auto, 2.7 to 4.3 V (shows cell limits) : 2.7_4.3, 3.0 to 4.2 V : 3.0_4.2",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Cell voltages over time graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": true,
+          "selected": false,
           "text": "Auto (zoom to data)",
           "value": "auto"
         },
+        "description": "Y-axis of the Module temperatures over time graph. Auto zooms to the data; a fixed range also shows the limit lines.",
         "hide": 0,
         "includeAll": false,
         "label": "Temp range",
@@ -6317,12 +6327,11 @@
         ],
         "query": "Auto (zoom to data) : auto, -5 to 65 °C (shows temp limits) : -5_65, 0 to 70 °C : 0_70",
         "skipUrlSync": false,
-        "type": "custom",
-        "description": "Y-axis of the Module temperatures over time graph. Auto zooms to the data; a fixed range also shows the limit lines."
+        "type": "custom"
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "32",
           "value": "32"
         },
@@ -6343,7 +6352,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "4.20",
           "value": "4.20"
         },
@@ -6364,7 +6373,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "4.10",
           "value": "4.10"
         },
@@ -6385,7 +6394,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "2.85",
           "value": "2.85"
         },
@@ -6406,7 +6415,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "2.75",
           "value": "2.75"
         },
@@ -6427,7 +6436,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "60",
           "value": "60"
         },
@@ -6448,7 +6457,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "55",
           "value": "55"
         },
@@ -6469,7 +6478,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "0",
           "value": "0"
         },
@@ -6490,7 +6499,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "130",
           "value": "130"
         },
@@ -6511,7 +6520,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "22.1",
           "value": "22.1"
         },
@@ -6532,7 +6541,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "1",
           "value": "1"
         },
@@ -6553,7 +6562,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "85",
           "value": "85"
         },
@@ -6574,7 +6583,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "3",
           "value": "3"
         },
@@ -6595,7 +6604,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "10.5",
           "value": "10.5"
         },
@@ -6616,7 +6625,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "15",
           "value": "15"
         },
@@ -6637,7 +6646,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "2000",
           "value": "2000"
         },
@@ -6658,7 +6667,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "80",
           "value": "80"
         },
@@ -6679,7 +6688,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "900",
           "value": "900"
         },
@@ -6700,7 +6709,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "30",
           "value": "30"
         },
@@ -6721,7 +6730,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "80",
           "value": "80"
         },
@@ -6742,7 +6751,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "5",
           "value": "5"
         },
@@ -6763,7 +6772,7 @@
       },
       {
         "current": {
-          "selected": false,
+          "selected": true,
           "text": "10",
           "value": "10"
         },
@@ -6835,7 +6844,7 @@
     ]
   },
   "time": {
-    "from": "now-5m",
+    "from": "now-1m",
     "to": "now"
   },
   "timepicker": {
@@ -6855,6 +6864,6 @@
   "timezone": "",
   "title": "PROD: BMS - Cascadia",
   "uid": "b3a6f82d-ddd1-44f2-b83b-b436107505bc",
-  "version": 5,
+  "version": 2,
   "weekStart": ""
 }
