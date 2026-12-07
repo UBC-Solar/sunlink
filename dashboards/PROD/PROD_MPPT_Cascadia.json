@@ -3330,7 +3330,10 @@
   "refresh": "1s",
   "schemaVersion": 38,
   "style": "dark",
-  "tags": [],
+  "tags": [
+    "cascadia",
+    "prod"
+  ],
   "templating": {
     "list": []
   },
@@ -3354,7 +3357,7 @@
     ]
   },
   "timezone": "",
-  "title": "PROD: MPPT - Brightside",
+  "title": "PROD: MPPT - Cascadia",
   "uid": "b55447aa-56d4-48b5-a7e5-dba927b422b9",
   "version": 2,
   "weekStart": ""

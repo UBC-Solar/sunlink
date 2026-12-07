@@ -5422,7 +5422,10 @@
   "refresh": "1s",
   "schemaVersion": 38,
   "style": "dark",
-  "tags": [],
+  "tags": [
+    "cascadia",
+    "prod"
+  ],
   "templating": {
     "list": []
   },
@@ -5445,7 +5448,7 @@
     ]
   },
   "timezone": "",
-  "title": "PROD: Pit Crew - Brightside",
+  "title": "PROD: Pit Crew - Cascadia",
   "uid": "e6de4676-26c7-4b22-8570-7b0c9967ffc4",
   "version": 7,
   "weekStart": ""
