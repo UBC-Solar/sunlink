@@ -1,6 +1,8 @@
 # How to Setup Tailscale to Access Production Data
 During driving sessions we collect millions of CAN messages on the Kvaser Memorator. To view this data we then take the SD card on the Memorator and use the `MemoratorUploader.py` script to upload the data to InfluxDB. However, this data can only be viewed on the computer which it is uploaded on. The problem here is that other teams like **Race Strategy** need to access this data somehow to analyze it and provide an optimal race strategy. To combat this problem we have set up a Tailscale network with Cloudflare tunnelling on the Bay computer which enables other members of the Tailscale network to access this data on `influxdb.telemetry.ubcsolar.com`. Below are the steps to get onto the Tailscale network.
 
+For iPhone or iPad, see [TAILSCALE_SETUP_IOS.md](TAILSCALE_SETUP_IOS.md).
+
 ## Windows
 1. Navigate to [Tailscale's website to download it for **Windows**](https://tailscale.com/download/windows)
 2. Click **Download Tailscale for Windows**
