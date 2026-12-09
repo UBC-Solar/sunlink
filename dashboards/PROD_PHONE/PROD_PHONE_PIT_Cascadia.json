@@ -1,0 +1,599 @@
+{
+  "title": "PROD: Pit Phone - Cascadia",
+  "uid": "cascadia-phone-pit",
+  "tags": [
+    "cascadia",
+    "prod",
+    "phone"
+  ],
+  "description": "Pit check on a Phone: every board's status in one table. Tap a board to open it.",
+  "editable": true,
+  "graphTooltip": 1,
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "refresh": "1s",
+  "schemaVersion": 38,
+  "version": 1,
+  "style": "dark",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "type": "table",
+      "title": "Cascadia: Board status",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "P951FEA4DE68E13C5"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "query": "import \"array\"\nimport \"dict\"\nimport \"strings\"\nimport \"internal/debug\"\nn0 = dict.fromList(pairs: [{key: \"TELWatchdogReset\", value: \"Watchdog reset\"}, {key: \"IMUReadFail\", value: \"IMU read failed\"}, {key: \"IMUWriteFail\", value: \"IMU write failed\"}, {key: \"GPSReadFail\", value: \"GPS read failed\"}, {key: \"GPSWriteFail\", value: \"GPS write failed\"}, {key: \"MCUOvertemp\", value: \"MCU overtemperature\"}, {key: \"MCUUndervoltage\", value: \"MCU undervoltage\"}])\na0 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"TEL\")\n  |> filter(fn: (r) => r[\"class\"] == \"TELDiagnostics\")\n  |> filter(fn: (r) => r[\"_field\"] == \"TELWatchdogReset\" or r[\"_field\"] == \"IMUReadFail\" or r[\"_field\"] == \"IMUWriteFail\" or r[\"_field\"] == \"GPSReadFail\" or r[\"_field\"] == \"GPSWriteFail\" or r[\"_field\"] == \"MCUOvertemp\" or r[\"_field\"] == \"MCUUndervoltage\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> toInt()\n  |> duplicate(column: \"_value\", as: \"now\")\n  |> cumulativeSum(columns: [\"_value\"])\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: if r.now > 0 then 2 else if r._value > 0 then 1 else 0}))\n  |> last()\n  |> group()\n  |> filter(fn: (r) => r._value == 2)\n  |> map(fn: (r) => ({r with _field: dict.get(dict: n0, key: r._field, default: r._field)}))\n  |> findColumn(fn: (key) => true, column: \"_field\")\nc0_0 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"TEL\" and r[\"class\"] == \"TELGpsStatus\" and r[\"_field\"] == \"GpsSatsUsed\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value < 4 then \"GPS satellites\" + \": \" + string(v: int(v: r._value)) + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc0_1 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"TEL\" and r[\"class\"] == \"TELGpsStatus\" and r[\"_field\"] == \"GpsFixType\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value != 3 and r._value != 4 then \"GPS no 3D fix\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc0_2 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"TEL\" and r[\"class\"] == \"CANBusLoad\" and r[\"_field\"] == \"BusLoad\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value >= 70 then \"CAN bus load\" + \": \" + string(v: int(v: r._value)) + \"%\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nw0 = strings.joinStr(arr: union(tables: [c0_0, c0_1, c0_2]) |> group() |> filter(fn: (r) => r._value != \"\") |> findColumn(fn: (key) => true, column: \"_value\"), v: \", \")\nh0 = from(bucket: \"CAN_prod\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"TEL\" and r[\"class\"] == \"TELTimeSinceBootup\")\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nage0 = if exists h0._time then float(v: uint(v: now()) - uint(v: h0._time)) / 1000000000.0 else debug.null(type: \"float\")\nup0 = if true and exists age0 and age0 <= 3.0 then float(v: h0._value) else debug.null(type: \"float\")\nr0 = if exists up0 and up0 < 60.0 then \"rebooted \" + string(v: int(v: up0)) + \" s ago\" else \"\"\nf0 = strings.joinStr(arr: a0, v: \", \")\ns0 = if not exists age0 then \"NO DATA\" else if age0 > 3.0 then \"LINK LOST\" else if f0 != \"\" then \"FAULT\" else if w0 != \"\" or r0 != \"\" then \"WARNING\" else \"OK\"\nx0 = if not exists age0 then \"no frames in the last hour\" else if age0 > 3.0 then \"no frames received (see Link)\" else strings.joinStr(arr: array.filter(arr: [f0, w0, r0], fn: (x) => x != \"\"), v: \"; \")\nn1 = dict.fromList(pairs: [{key: \"MDIWatchdogReset\", value: \"Watchdog reset\"}, {key: \"MDIVoltageOverThreshold\", value: \"Voltage over threshold\"}, {key: \"MDIMotorOverTemp\", value: \"Motor overtemperature\"}, {key: \"MDIRTDFault\", value: \"RTD fault\"}, {key: \"MDIRTDCommError\", value: \"RTD comm error\"}, {key: \"MDIMCUUnderVoltage\", value: \"MCU undervoltage\"}, {key: \"MDIMCUOverTemp\", value: \"MCU overtemperature\"}, {key: \"MDIMCUADCReadFail\", value: \"MCU ADC read failed\"}])\na1 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\")\n  |> filter(fn: (r) => r[\"class\"] == \"MDIDiagnostics\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MDIWatchdogReset\" or r[\"_field\"] == \"MDIVoltageOverThreshold\" or r[\"_field\"] == \"MDIMotorOverTemp\" or r[\"_field\"] == \"MDIRTDFault\" or r[\"_field\"] == \"MDIRTDCommError\" or r[\"_field\"] == \"MDIMCUUnderVoltage\" or r[\"_field\"] == \"MDIMCUOverTemp\" or r[\"_field\"] == \"MDIMCUADCReadFail\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> toInt()\n  |> duplicate(column: \"_value\", as: \"now\")\n  |> cumulativeSum(columns: [\"_value\"])\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: if r.now > 0 then 2 else if r._value > 0 then 1 else 0}))\n  |> last()\n  |> group()\n  |> filter(fn: (r) => r._value == 2)\n  |> map(fn: (r) => ({r with _field: dict.get(dict: n1, key: r._field, default: r._field)}))\n  |> findColumn(fn: (key) => true, column: \"_field\")\nc1_0 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\" and r[\"class\"] == \"MDIMotorTemperature\" and r[\"_field\"] == \"RTDReadSuccess\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 0 then \"Motor RTD not reading\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc1_1 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\" and r[\"class\"] == \"MDIMotorTemperature\" and r[\"_field\"] == \"MotorTemperature\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value >= 95 and r._value < 100 then \"Motor temperature\" + \": \" + string(v: int(v: r._value)) + \" \u00b0C\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nw1 = strings.joinStr(arr: union(tables: [c1_0, c1_1]) |> group() |> filter(fn: (r) => r._value != \"\") |> findColumn(fn: (key) => true, column: \"_value\"), v: \", \")\nh1 = from(bucket: \"CAN_prod\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\" and r[\"class\"] == \"MDITimeSinceBootup\")\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nage1 = if exists h1._time then float(v: uint(v: now()) - uint(v: h1._time)) / 1000000000.0 else debug.null(type: \"float\")\nup1 = if true and exists age1 and age1 <= 3.0 then float(v: h1._value) else debug.null(type: \"float\")\nr1 = if exists up1 and up1 < 60.0 then \"rebooted \" + string(v: int(v: up1)) + \" s ago\" else \"\"\nf1 = strings.joinStr(arr: a1, v: \", \")\ns1 = if not exists age1 then \"NO DATA\" else if age1 > 3.0 then \"LINK LOST\" else if f1 != \"\" then \"FAULT\" else if w1 != \"\" or r1 != \"\" then \"WARNING\" else \"OK\"\nx1 = if not exists age1 then \"no frames in the last hour\" else if age1 > 3.0 then \"no frames received (see Link)\" else strings.joinStr(arr: array.filter(arr: [f1, w1, r1], fn: (x) => x != \"\"), v: \"; \")\nn2 = dict.fromList(pairs: [{key: \"ADCOutOfRange\", value: \"Pedal ADC out of range\"}, {key: \"ADCMismatch\", value: \"Pedal ADC mismatch\"}, {key: \"DRDWatchdogReset\", value: \"Watchdog reset\"}, {key: \"MotorCommFault\", value: \"Motor comm fault\"}, {key: \"DRDMCUOverTemp\", value: \"MCU overtemperature\"}, {key: \"DRDMCUUnderVoltage\", value: \"MCU undervoltage\"}])\na2 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\")\n  |> filter(fn: (r) => r[\"class\"] == \"DRDDiagnostics\")\n  |> filter(fn: (r) => r[\"_field\"] == \"ADCOutOfRange\" or r[\"_field\"] == \"ADCMismatch\" or r[\"_field\"] == \"DRDWatchdogReset\" or r[\"_field\"] == \"MotorCommFault\" or r[\"_field\"] == \"DRDMCUOverTemp\" or r[\"_field\"] == \"DRDMCUUnderVoltage\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> toInt()\n  |> duplicate(column: \"_value\", as: \"now\")\n  |> cumulativeSum(columns: [\"_value\"])\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: if r.now > 0 then 2 else if r._value > 0 then 1 else 0}))\n  |> last()\n  |> group()\n  |> filter(fn: (r) => r._value == 2)\n  |> map(fn: (r) => ({r with _field: dict.get(dict: n2, key: r._field, default: r._field)}))\n  |> findColumn(fn: (key) => true, column: \"_field\")\nc2_0 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"SpeedTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"Speed data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_1 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"DriveStateTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"DriveState data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_2 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"SOCTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"SOC data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_3 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"VoltageTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"Voltage data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_4 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"CurrentTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"Current data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_5 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"AccelTimeout\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 1 then \"Accel data timeout\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nc2_6 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDDiagnostics\" and r[\"_field\"] == \"DriveState\")\n  |> last()\n  |> map(fn: (r) => ({r with _value: if r._value == 0 then \"Drive state INVALID\" + \"\" else \"\"}))\n  |> keep(columns: [\"_value\"])\nw2 = strings.joinStr(arr: union(tables: [c2_0, c2_1, c2_2, c2_3, c2_4, c2_5, c2_6]) |> group() |> filter(fn: (r) => r._value != \"\") |> findColumn(fn: (key) => true, column: \"_value\"), v: \", \")\nh2 = from(bucket: \"CAN_prod\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\" and r[\"class\"] == \"DRDTimeSinceBootup\")\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nage2 = if exists h2._time then float(v: uint(v: now()) - uint(v: h2._time)) / 1000000000.0 else debug.null(type: \"float\")\nup2 = if true and exists age2 and age2 <= 3.0 then float(v: h2._value) else debug.null(type: \"float\")\nr2 = if exists up2 and up2 < 60.0 then \"rebooted \" + string(v: int(v: up2)) + \" s ago\" else \"\"\nf2 = strings.joinStr(arr: a2, v: \", \")\ns2 = if not exists age2 then \"NO DATA\" else if age2 > 3.0 then \"LINK LOST\" else if f2 != \"\" then \"FAULT\" else if w2 != \"\" or r2 != \"\" then \"WARNING\" else \"OK\"\nx2 = if not exists age2 then \"no frames in the last hour\" else if age2 > 3.0 then \"no frames received (see Link)\" else strings.joinStr(arr: array.filter(arr: [f2, w2, r2], fn: (x) => x != \"\"), v: \"; \")\nn3 = dict.fromList(pairs: [{key: \"STRMCUUnderVoltage\", value: \"MCU undervoltage\"}, {key: \"STRMCUOverTemp\", value: \"MCU overtemperature\"}])\na3 = from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"STR\")\n  |> filter(fn: (r) => r[\"class\"] == \"STRFlags\")\n  |> filter(fn: (r) => r[\"_field\"] == \"STRMCUUnderVoltage\" or r[\"_field\"] == \"STRMCUOverTemp\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> toInt()\n  |> duplicate(column: \"_value\", as: \"now\")\n  |> cumulativeSum(columns: [\"_value\"])\n  |> map(fn: (r) => ({_time: r._time, _field: r._field, _value: if r.now > 0 then 2 else if r._value > 0 then 1 else 0}))\n  |> last()\n  |> group()\n  |> filter(fn: (r) => r._value == 2)\n  |> map(fn: (r) => ({r with _field: dict.get(dict: n3, key: r._field, default: r._field)}))\n  |> findColumn(fn: (key) => true, column: \"_field\")\nw3 = \"\"\nh3 = from(bucket: \"CAN_prod\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"STR\" and r[\"class\"] == \"STRTimeSinceBootup\")\n  |> last()\n  |> group()\n  |> findRecord(fn: (key) => true, idx: 0)\nage3 = if exists h3._time then float(v: uint(v: now()) - uint(v: h3._time)) / 1000000000.0 else debug.null(type: \"float\")\nup3 = if true and exists age3 and age3 <= 3.0 then float(v: h3._value) else debug.null(type: \"float\")\nr3 = if exists up3 and up3 < 60.0 then \"rebooted \" + string(v: int(v: up3)) + \" s ago\" else \"\"\nf3 = strings.joinStr(arr: a3, v: \", \")\ns3 = if not exists age3 then \"NO DATA\" else if age3 > 3.0 then \"LINK LOST\" else if f3 != \"\" then \"FAULT\" else if w3 != \"\" or r3 != \"\" then \"WARNING\" else \"OK\"\nx3 = if not exists age3 then \"no frames in the last hour\" else if age3 > 3.0 then \"no frames received (see Link)\" else strings.joinStr(arr: array.filter(arr: [f3, w3, r3], fn: (x) => x != \"\"), v: \"; \")\narray.from(rows: [{Board: \"TEL\", Status: s0, \"What is wrong\": x0, Link: age0, Uptime: up0, uid: \"cascadia-phone-tel\"}, {Board: \"MDI\", Status: s1, \"What is wrong\": x1, Link: age1, Uptime: up1, uid: \"cascadia-phone-mdi\"}, {Board: \"DRD\", Status: s2, \"What is wrong\": x2, Link: age2, Uptime: up2, uid: \"cascadia-phone-drd\"}, {Board: \"STR\", Status: s3, \"What is wrong\": x3, Link: age3, Uptime: up3, uid: \"cascadia-phone-str\"}]) |> yield(name: \"status\")",
+          "refId": "A"
+        }
+      ],
+      "description": "Status per board. LINK LOST: no heartbeat for 3 s. FAULT: a firmware fault bit is set now. WARNING: something is wrong that is not a fault bit, or the board booted less than 60 s ago. Click a board name to open its dashboard.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": false
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Board"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 64
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the ${__data.fields.Board} dashboard",
+                    "url": "/d/${__data.fields.uid}?${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 104
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "text": "OK",
+                        "color": "transparent",
+                        "index": 0
+                      },
+                      "WARNING": {
+                        "text": "WARNING",
+                        "color": "#ff9830",
+                        "index": 1
+                      },
+                      "FAULT": {
+                        "text": "FAULT",
+                        "color": "#ff1a1a",
+                        "index": 2
+                      },
+                      "LINK LOST": {
+                        "text": "LINK LOST",
+                        "color": "#ff1a1a",
+                        "index": 3
+                      },
+                      "NO DATA": {
+                        "text": "NO DATA",
+                        "color": "#ff9830",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Link"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uid"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "lg",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "9.5.2",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Link": true,
+              "Uptime": true
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "MDI: Motor temp (\u00b0C) | max 100",
+      "description": "Orange from 95 \u00b0C, red at 100 \u00b0C (MDIMotorOverTemp).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "P951FEA4DE68E13C5"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\")\n  |> filter(fn: (r) => r[\"class\"] == \"MDIMotorTemperature\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MotorTemperature\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> yield(name: \"mean\")",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#ff9830",
+                "value": 95
+              },
+              {
+                "color": "#ff1a1a",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "pluginVersion": "9.5.2",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 2
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "DRD: Drive state",
+      "description": "DriveState as DRD sees it.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "P951FEA4DE68E13C5"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\")\n  |> filter(fn: (r) => r[\"class\"] == \"DRDDiagnostics\")\n  |> filter(fn: (r) => r[\"_field\"] == \"DriveState\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> yield(name: \"last\")",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "INVALID",
+                  "color": "#ff1a1a",
+                  "index": 0
+                },
+                "1": {
+                  "text": "FORWARD",
+                  "color": "transparent",
+                  "index": 1
+                },
+                "2": {
+                  "text": "CRUISE",
+                  "color": "transparent",
+                  "index": 2
+                },
+                "3": {
+                  "text": "PARK",
+                  "color": "transparent",
+                  "index": 3
+                },
+                "4": {
+                  "text": "REVERSE",
+                  "color": "transparent",
+                  "index": 4
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000.0,
+                "to": 1000000000000.0,
+                "result": {
+                  "text": "UNKNOWN",
+                  "color": "#ff9830",
+                  "index": 5
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "pluginVersion": "9.5.2",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 2
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "MDI: Motor temperature (\u00b0C) | caution 95 \u00b7 max 100",
+      "description": "Watch the slope to see the limit coming.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "P951FEA4DE68E13C5"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"MDI\")\n  |> filter(fn: (r) => r[\"class\"] == \"MDIMotorTemperature\")\n  |> filter(fn: (r) => r[\"_field\"] == \"MotorTemperature\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> yield(name: \"mean\")",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#ff9830",
+                "value": 95
+              },
+              {
+                "color": "#ff1a1a",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "dashed+area"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "9.5.2",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 5
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "DRD: Throttle & regen (DAC counts)",
+      "description": "DAC values sent to MDI (0 to 1023; MDI caps throttle at 920).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "P951FEA4DE68E13C5"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "P951FEA4DE68E13C5"
+          },
+          "query": "from(bucket: \"CAN_prod\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"DRD\")\n  |> filter(fn: (r) => r[\"class\"] == \"MotorCommand\")\n  |> filter(fn: (r) => r[\"_field\"] == \"ThrottleDAC\" or r[\"_field\"] == \"RegenDAC\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> yield(name: \"mean\")",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: counts",
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "min": 0,
+          "max": 1023,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "9.5.2",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 5
+      },
+      "id": 5
+    }
+  ]
+}
