@@ -58,6 +58,8 @@ Depending on what you are using see **CAN Setup** or **Radio Setup** sections be
 | `Cannot find device "can0"`    | [Follow this](https://github.com/UBC-Solar/sunlink/blob/main/docs/DETAILED_OVERVIEW.md#how-to-install-linux-pcan-drivers)                                                                                             |
 
 ### Connecting via TailScale network
+Full setup guides: [Windows, macOS and Linux](docs/TAILSCALE_SETUP.md) · [iPhone and iPad](docs/TAILSCALE_SETUP_IOS.md).
+
 If someone is running telemetry, you are able to leech off of there influxdb/grafana instance by connecting to their tailscale network. If you are on Mac/Linux, Tailscale should have been set up when you installed Sunlink. If you are on windows or did not install Tailscale do:
 1. Download Tailscale [here](https://tailscale.com/download/windows) and run the exe file:
 2. Navigate to `Program Files/Tailscale` in terminal
